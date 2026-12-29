@@ -3,49 +3,73 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>আমার কুইজ ও প্রশ্নভাণ্ডার</title>
+    <title>সংক্ষিপ্ত প্রশ্ন অনুশীলন — My-MCQ-site</title>
     <style>
         :root {
             --primary: #2563eb;
             --primary-dark: #1d4ed8;
             --success: #16a34a;
             --danger: #dc2626;
+            --warning: #d97706;
             --bg: #f1f5f9;
             --card: #ffffff;
             --text: #1e293b;
+            --muted: #64748b;
         }
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body {
-            background-color: var(--bg);
+            background: linear-gradient(180deg, #eff6ff 0%, var(--bg) 180px);
             color: var(--text);
             margin: 0;
             padding: 15px;
             display: flex;
             justify-content: center;
+            min-height: 100vh;
         }
         .container {
             width: 100%;
-            max-width: 650px;
+            max-width: 680px;
             background: var(--card);
             padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+            align-self: flex-start;
         }
-        h1 { text-align: center; font-size: 22px; color: var(--primary); margin-top: 0; }
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        h1 { font-size: 22px; color: var(--primary); margin: 0; }
+        .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .chip-btn {
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--text);
+            padding: 7px 11px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .chip-btn.share { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .subtitle { margin: 6px 0 14px; font-size: 13px; color: var(--muted); }
         .tabs {
             display: flex;
             gap: 8px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             border-bottom: 2px solid #e2e8f0;
             padding-bottom: 10px;
         }
         .tab-btn {
             flex: 1;
-            padding: 10px 5px;
+            padding: 10px 6px;
             border: none;
             background: #e2e8f0;
             color: var(--text);
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             font-weight: bold;
             font-size: 14px;
@@ -56,11 +80,13 @@
         label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 5px; font-size: 14px; }
         input, select, textarea {
             width: 100%;
-            padding: 10px;
+            padding: 11px;
             border: 1px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 15px;
         }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
         .checkbox-row {
             display: flex;
             align-items: center;
@@ -73,11 +99,11 @@
         button.action-btn {
             width: 100%;
             padding: 12px;
-            margin-top: 15px;
+            margin-top: 14px;
             background: var(--primary);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 16px;
             font-weight: bold;
             cursor: pointer;
@@ -88,21 +114,50 @@
             background: #f8fafc;
             border: 1px solid #e2e8f0;
             padding: 18px;
-            border-radius: 10px;
-            margin-top: 15px;
+            border-radius: 14px;
+            margin-top: 16px;
         }
-        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #0f172a; }
-        .progress { font-size: 13px; color: #64748b; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .progress-bar-wrap {
+            width: 100%;
+            height: 7px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.25s ease;
+        }
+        .progress {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .timer-pill {
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: 700;
+        }
+        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 14px; color: #0f172a; line-height: 1.45; }
         .mcq-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
         .mcq-btn {
-            padding: 12px;
+            padding: 12px 14px;
             text-align: left;
             background: white;
             border: 2px solid #cbd5e1;
-            border-radius: 8px;
+            border-radius: 10px;
             font-size: 15px;
             cursor: pointer;
-            transition: 0.2s;
+            transition: 0.18s;
             color: var(--text);
             font-weight: 500;
         }
@@ -110,19 +165,28 @@
         .mcq-btn.correct-opt { background: #dcfce7; border-color: var(--success); color: var(--success); font-weight: bold; }
         .mcq-btn.wrong-opt { background: #fee2e2; border-color: var(--danger); color: var(--danger); font-weight: bold; }
         .feedback {
-            margin-top: 15px;
+            margin-top: 14px;
             padding: 12px;
-            border-radius: 8px;
+            border-radius: 10px;
             font-weight: bold;
             display: none;
         }
         .feedback.correct { background: #dcfce7; color: var(--success); border: 1px solid #86efac; display: block; }
         .feedback.wrong { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; display: block; }
+        .review-card {
+            background: #fff;
+            border: 1px solid #fecaca;
+            border-left: 4px solid var(--danger);
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
         .q-item {
             background: #f8fafc;
             border: 1px solid #e2e8f0;
-            padding: 10px;
-            border-radius: 8px;
+            padding: 11px;
+            border-radius: 10px;
             margin-top: 8px;
             display: flex;
             justify-content: space-between;
@@ -134,19 +198,43 @@
             color: white;
             border: none;
             padding: 6px 10px;
-            border-radius: 6px;
+            border-radius: 8px;
             cursor: pointer;
             font-size: 12px;
         }
-        .backup-row { display: flex; gap: 10px; margin-top: 15px; }
-        .backup-row button { flex: 1; padding: 10px; font-size: 13px; background: #0f766e; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .backup-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+        .backup-row button { flex: 1; min-width: 140px; padding: 10px; font-size: 13px; background: #0f766e; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
         .hidden { display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h1>সংক্ষিপ্ত প্রশ্ন অনুশীলন</h1>
+    <div class="header-top">
+        <h1>সংক্ষিপ্ত প্রশ্ন অনুশীলন</h1>
+        <div class="top-actions">
+            <button class="chip-btn share" onclick="shareSite()">লিংক শেয়ার</button>
+            <button class="chip-btn" onclick="copySiteLink()">কপি</button>
+            <button class="chip-btn" id="soundBtn" onclick="toggleSound()">🔊 সাউন্ড</button>
+        </div>
+    </div>
+    <p class="subtitle">সাবজেক্ট বেছে অনুশীলন করুন — বন্ধুদের সাথে লিংক শেয়ার করে একসাথে প্রস্তুতি নিন।</p>
 
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('quiz', this)">কুইজ দিন</button>
@@ -156,15 +244,27 @@
 
     <!-- কুইজ সেকশন -->
     <div id="quiz" class="section active">
-        <label>সাবজেক্ট সিলেক্ট করুন:</label>
-        <select id="quizSubject">
-            <option value="">-- সাবজেক্ট বেছে নিন --</option>
-        </select>
+        <div class="grid-2">
+            <div>
+                <label>সাবজেক্ট সিলেক্ট করুন:</label>
+                <select id="quizSubject">
+                    <option value="">-- সাবজেক্ট বেছে নিন --</option>
+                </select>
+            </div>
+            <div>
+                <label>কুইজের ধরন:</label>
+                <select id="quizMode">
+                    <option value="mcq">অপশন (MCQ) থেকে বেছে নিন</option>
+                    <option value="type">উত্তর লিখে দিন (টাইপিং)</option>
+                </select>
+            </div>
+        </div>
 
-        <label>কুইজের ধরন:</label>
-        <select id="quizMode">
-            <option value="mcq">অপশন (MCQ) থেকে বেছে নিন</option>
-            <option value="type">উত্তর লিখে দিন (টাইপিং)</option>
+        <label>টাইমার (ঐচ্ছিক):</label>
+        <select id="timerSelect">
+            <option value="0">টাইমার ছাড়া</option>
+            <option value="15">১৫ সেকেন্ড / প্রশ্ন</option>
+            <option value="30">৩০ সেকেন্ড / প্রশ্ন</option>
         </select>
 
         <div class="checkbox-row">
@@ -175,24 +275,26 @@
         <button class="action-btn" onclick="startQuiz()">কুইজ শুরু করুন</button>
 
         <div id="quizArea" class="quiz-box hidden">
+            <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
             <div class="progress">
                 <span id="qCounter">প্রশ্ন: 1 / 5</span>
                 <span id="scoreDisplay">স্কোর: 0</span>
+                <span id="timerBadge" class="timer-pill hidden">⏱ 30s</span>
             </div>
             <div class="question-text" id="currentQuestion"></div>
 
-            <!-- টাইপিং মোড -->
             <div id="typeModeArea" class="hidden">
                 <input type="text" id="userAnswer" placeholder="আপনার উত্তর এখানে লিখুন..." autocomplete="off">
                 <button class="action-btn" id="checkBtn" onclick="checkTypedAnswer()">উত্তর চেক করুন</button>
             </div>
 
-            <!-- MCQ মোড -->
             <div id="mcqModeArea" class="mcq-options hidden"></div>
 
             <div id="feedback" class="feedback"></div>
             <button class="action-btn secondary-btn hidden" id="nextBtn" onclick="nextQuestion()">পরবর্তী প্রশ্ন →</button>
         </div>
+
+        <div id="resultArea" class="quiz-box hidden"></div>
     </div>
 
     <!-- প্রশ্ন যোগ করার সেকশন -->
@@ -216,10 +318,11 @@
         <p id="saveMsg" style="color: var(--success); font-weight: bold; text-align: center; display: none;">প্রশ্ন সফলভাবে সংরক্ষিত হয়েছে!</p>
 
         <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
-        <label>ফাইল থেকে ব্যাকআপ / আপলোড (JSON):</label>
+        <label>ব্যাকআপ / ফাইল আপলোড (JSON):</label>
         <div class="backup-row">
             <button onclick="exportData()">ডাউনলোড ব্যাকআপ</button>
             <button onclick="document.getElementById('importFile').click()" style="background:#334155;">ফাইল আপলোড করুন</button>
+            <button onclick="resetDefaults()" style="background:#b45309;">ডিফল্ট প্রশ্ন রিসেট</button>
             <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
         </div>
     </div>
@@ -233,6 +336,8 @@
         <div id="questionList" style="margin-top: 15px;"></div>
     </div>
 </div>
+
+<div id="toast" class="toast"></div>
 
 <script>
     const defaultQuestions = [
@@ -289,14 +394,71 @@
     ];
 
     let questions = JSON.parse(localStorage.getItem('myQuizQuestions')) || defaultQuestions;
-
     let currentQuizList = [];
+    let mistakes = [];
     let currentIndex = 0;
     let score = 0;
     let activeMode = 'mcq';
+    let soundEnabled = true;
+    let timerInterval = null;
+    let timeLeft = 0;
+    let answeredCurrent = false;
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.innerText = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function getShareUrl() {
+        return window.location.href;
+    }
+
+    function copySiteLink() {
+        navigator.clipboard?.writeText(getShareUrl()).then(() => {
+            showToast('লিংক কপি হয়েছে!');
+        }).catch(() => {
+            prompt('লিংকটি কপি করুন:', getShareUrl());
+        });
+    }
+
+    function shareSite() {
+        const shareData = {
+            title: 'সংক্ষিপ্ত প্রশ্ন অনুশীলন',
+            text: 'সাবজেক্ট অনুযায়ী MCQ ও টাইপিং কুইজ অনুশীলন করুন:',
+            url: getShareUrl()
+        };
+        if (navigator.share) {
+            navigator.share(shareData).catch(() => {});
+        } else {
+            copySiteLink();
+        }
+    }
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundBtn').innerText = soundEnabled ? '🔊 সাউন্ড' : '🔇 মিউট';
+        showToast(soundEnabled ? 'সাউন্ড চালু' : 'সাউন্ড বন্ধ');
+    }
+
+    function playTone(ok) {
+        if (!soundEnabled) return;
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = ok ? 660 : 220;
+            gain.gain.value = 0.08;
+            osc.start();
+            osc.stop(ctx.currentTime + 0.14);
+        } catch (e) {}
+    }
 
     function shuffleArray(arr) {
-        let copy = [...arr];
+        const copy = [...arr];
         for (let i = copy.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [copy[i], copy[j]] = [copy[j], copy[i]];
@@ -313,6 +475,7 @@
         const subjects = [...new Set(questions.map(q => q.subject))];
         const quizSel = document.getElementById('quizSubject');
         const filterSel = document.getElementById('filterSubject');
+        const prev = quizSel.value;
 
         quizSel.innerHTML = '<option value="">-- সাবজেক্ট বেছে নিন --</option>';
         filterSel.innerHTML = '<option value="all">সব সাবজেক্ট</option>';
@@ -321,6 +484,7 @@
             quizSel.innerHTML += `<option value="${sub}">${sub}</option>`;
             filterSel.innerHTML += `<option value="${sub}">${sub}</option>`;
         });
+        if (prev && subjects.includes(prev)) quizSel.value = prev;
     }
 
     function switchTab(tabId, btn) {
@@ -335,146 +499,169 @@
         const subject = document.getElementById('inputSubject').value.trim();
         const question = document.getElementById('inputQuestion').value.trim();
         const answer = document.getElementById('inputAnswer').value.trim();
-
-        if (!subject || !question || !answer) {
-            alert('অনুগ্রহ করে সাবজেক্ট, প্রশ্ন এবং উত্তর—তিনটিই পূরণ করুন।');
-            return;
-        }
+        if (!subject || !question || !answer) return alert('সাবজেক্ট, প্রশ্ন এবং উত্তর—তিনটিই পূরণ করুন।');
 
         questions.push({ subject, question, answer });
         updateStorage();
-
         document.getElementById('inputQuestion').value = '';
         document.getElementById('inputAnswer').value = '';
         const msg = document.getElementById('saveMsg');
         msg.style.display = 'block';
-        setTimeout(() => msg.style.display = 'none', 2000);
+        setTimeout(() => msg.style.display = 'none', 1800);
     }
 
-    function startQuiz() {
-        const selected = document.getElementById('quizSubject').value;
+    function startQuiz(customList = null) {
+        clearInterval(timerInterval);
         activeMode = document.getElementById('quizMode').value;
         const shouldShuffle = document.getElementById('shuffleCheck').checked;
 
-        if (!selected) {
-            alert('অনুগ্রহ করে একটি সাবজেক্ট সিলেক্ট করুন।');
-            return;
+        let list = customList;
+        if (!list) {
+            const selected = document.getElementById('quizSubject').value;
+            if (!selected) return alert('একটি সাবজেক্ট সিলেক্ট করুন।');
+            list = questions.filter(q => q.subject === selected);
+            if (!list.length) return alert('এই সাবজেক্টে কোনো প্রশ্ন নেই।');
         }
 
-        let filtered = questions.filter(q => q.subject === selected);
-        if (filtered.length === 0) {
-            alert('এই সাবজেক্টে কোনো প্রশ্ন নেই।');
-            return;
-        }
-
-        currentQuizList = shouldShuffle ? shuffleArray(filtered) : filtered;
+        currentQuizList = shouldShuffle ? shuffleArray(list) : [...list];
+        mistakes = [];
         currentIndex = 0;
         score = 0;
 
+        document.getElementById('resultArea').classList.add('hidden');
         document.getElementById('quizArea').classList.remove('hidden');
         showQuestion();
     }
 
+    function startTimer() {
+        clearInterval(timerInterval);
+        const sec = parseInt(document.getElementById('timerSelect').value, 10);
+        const badge = document.getElementById('timerBadge');
+        if (!sec) {
+            badge.classList.add('hidden');
+            return;
+        }
+        timeLeft = sec;
+        badge.classList.remove('hidden');
+        badge.innerText = `⏱ ${timeLeft}s`;
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            badge.innerText = `⏱ ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                if (!answeredCurrent) {
+                    const q = currentQuizList[currentIndex];
+                    mistakes.push({ question: q.question, userAnswer: 'সময় শেষ', correctAnswer: q.answer });
+                    playTone(false);
+                    const fb = document.getElementById('feedback');
+                    fb.className = 'feedback wrong';
+                    fb.innerText = `⏰ সময় শেষ! সঠিক উত্তর: ${q.answer}`;
+                    document.querySelectorAll('.mcq-btn').forEach(b => {
+                        b.disabled = true;
+                        if (b.dataset.val.toLowerCase() === q.answer.toLowerCase()) b.classList.add('correct-opt');
+                    });
+                    document.getElementById('userAnswer').disabled = true;
+                    document.getElementById('checkBtn').classList.add('hidden');
+                    answeredCurrent = true;
+                    showNextButton();
+                }
+            }
+        }, 1000);
+    }
+
     function showQuestion() {
+        answeredCurrent = false;
         const q = currentQuizList[currentIndex];
+        const pct = ((currentIndex) / currentQuizList.length) * 100;
+        document.getElementById('progressBar').style.width = `${pct}%`;
         document.getElementById('qCounter').innerText = `প্রশ্ন: ${currentIndex + 1} / ${currentQuizList.length}`;
         document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
         document.getElementById('currentQuestion').innerText = q.question;
 
-        const feedback = document.getElementById('feedback');
-        feedback.className = 'feedback';
-        feedback.innerText = '';
+        const fb = document.getElementById('feedback');
+        fb.className = 'feedback';
+        fb.innerText = '';
         document.getElementById('nextBtn').classList.add('hidden');
 
-        const typeArea = document.getElementById('typeModeArea');
-        const mcqArea = document.getElementById('mcqModeArea');
-
         if (activeMode === 'mcq') {
-            typeArea.classList.add('hidden');
-            mcqArea.classList.remove('hidden');
+            document.getElementById('typeModeArea').classList.add('hidden');
+            document.getElementById('mcqModeArea').classList.remove('hidden');
             renderMcqOptions(q.answer);
         } else {
-            mcqArea.classList.add('hidden');
-            typeArea.classList.remove('hidden');
-            document.getElementById('userAnswer').value = '';
-            document.getElementById('userAnswer').disabled = false;
+            document.getElementById('mcqModeArea').classList.add('hidden');
+            document.getElementById('typeModeArea').classList.remove('hidden');
+            const inp = document.getElementById('userAnswer');
+            inp.value = '';
+            inp.disabled = false;
+            inp.focus();
             document.getElementById('checkBtn').classList.remove('hidden');
         }
+        startTimer();
     }
 
     function renderMcqOptions(correctAnswer) {
-        const mcqArea = document.getElementById('mcqModeArea');
-        mcqArea.innerHTML = '';
-
+        const area = document.getElementById('mcqModeArea');
+        area.innerHTML = '';
         const allAnswers = [...new Set(questions.map(q => q.answer.trim()))];
-        let wrongAnswers = allAnswers.filter(ans => ans.toLowerCase() !== correctAnswer.trim().toLowerCase());
-        wrongAnswers = shuffleArray(wrongAnswers).slice(0, 3);
+        const wrong = shuffleArray(allAnswers.filter(a => a.toLowerCase() !== correctAnswer.trim().toLowerCase())).slice(0, 3);
+        const options = shuffleArray([correctAnswer.trim(), ...wrong]);
 
-        let options = shuffleArray([correctAnswer.trim(), ...wrongAnswers]);
-
-        options.forEach(opt => {
+        options.forEach((opt, i) => {
             const btn = document.createElement('button');
             btn.className = 'mcq-btn';
-            btn.innerText = opt;
+            btn.dataset.val = opt;
+            btn.innerText = `${i + 1}. ${opt}`;
             btn.onclick = () => checkMcqAnswer(btn, opt, correctAnswer.trim());
-            mcqArea.appendChild(btn);
+            area.appendChild(btn);
         });
     }
 
-    function checkMcqAnswer(clickedBtn, selectedOpt, correctAns) {
-        const allBtns = document.querySelectorAll('.mcq-btn');
-        const feedback = document.getElementById('feedback');
+    function finishAnswer(isCorrect, userAns, correctAns) {
+        if (answeredCurrent) return;
+        answeredCurrent = true;
+        clearInterval(timerInterval);
+        const fb = document.getElementById('feedback');
 
-        allBtns.forEach(btn => {
-            btn.disabled = true;
-            if (btn.innerText.toLowerCase() === correctAns.toLowerCase()) {
-                btn.classList.add('correct-opt');
-            }
-        });
-
-        if (selectedOpt.toLowerCase() === correctAns.toLowerCase()) {
+        if (isCorrect) {
             score++;
-            feedback.className = 'feedback correct';
-            feedback.innerText = '✅ সঠিক উত্তর!';
+            playTone(true);
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ সঠিক উত্তর!';
         } else {
-            clickedBtn.classList.add('wrong-opt');
-            feedback.className = 'feedback wrong';
-            feedback.innerText = `❌ ভুল উত্তর! সঠিক উত্তর হলো: ${correctAns}`;
+            playTone(false);
+            mistakes.push({ question: currentQuizList[currentIndex].question, userAnswer: userAns, correctAnswer: correctAns });
+            fb.className = 'feedback wrong';
+            fb.innerText = `❌ ভুল উত্তর! সঠিক উত্তর হলো: ${correctAns}`;
         }
-
         document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
         showNextButton();
+    }
+
+    function checkMcqAnswer(btn, selectedOpt, correctAns) {
+        document.querySelectorAll('.mcq-btn').forEach(b => {
+            b.disabled = true;
+            if (b.dataset.val.toLowerCase() === correctAns.toLowerCase()) b.classList.add('correct-opt');
+        });
+        const ok = selectedOpt.toLowerCase() === correctAns.toLowerCase();
+        if (!ok) btn.classList.add('wrong-opt');
+        finishAnswer(ok, selectedOpt, correctAns);
     }
 
     function checkTypedAnswer() {
-        const userAns = document.getElementById('userAnswer').value.trim().toLowerCase();
+        const inp = document.getElementById('userAnswer');
+        const userAns = inp.value.trim();
+        if (!userAns) return alert('একটি উত্তর লিখুন।');
         const correctAns = currentQuizList[currentIndex].answer.trim();
-        const feedback = document.getElementById('feedback');
-
-        if (!userAns) {
-            alert('অনুগ্রহ করে একটি উত্তর লিখুন।');
-            return;
-        }
-
-        if (userAns === correctAns.toLowerCase()) {
-            score++;
-            feedback.className = 'feedback correct';
-            feedback.innerText = '✅ সঠিক উত্তর!';
-        } else {
-            feedback.className = 'feedback wrong';
-            feedback.innerText = `❌ ভুল উত্তর! সঠিক উত্তর হলো: ${correctAns}`;
-        }
-
-        document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
-        document.getElementById('userAnswer').disabled = true;
+        inp.disabled = true;
         document.getElementById('checkBtn').classList.add('hidden');
-        showNextButton();
+        finishAnswer(userAns.toLowerCase() === correctAns.toLowerCase(), userAns, correctAns);
     }
 
     function showNextButton() {
-        const nextBtn = document.getElementById('nextBtn');
-        nextBtn.classList.remove('hidden');
-        nextBtn.innerText = (currentIndex < currentQuizList.length - 1) ? 'পরবর্তী প্রশ্ন →' : 'ফলাফল দেখুন';
+        const btn = document.getElementById('nextBtn');
+        btn.classList.remove('hidden');
+        btn.innerText = (currentIndex < currentQuizList.length - 1) ? 'পরবর্তী প্রশ্ন →' : 'ফলাফল দেখুন';
     }
 
     function nextQuestion() {
@@ -482,42 +669,78 @@
         if (currentIndex < currentQuizList.length) {
             showQuestion();
         } else {
-            document.getElementById('quizArea').innerHTML = `
-                <h2 style="text-align:center; color:var(--primary);">কুইজ সম্পন্ন হয়েছে!</h2>
-                <p style="text-align:center; font-size:18px;">আপনার মোট স্কোর: <b>${score} / ${currentQuizList.length}</b></p>
-                <button class="action-btn" onclick="location.reload()">আবার শুরু করুন</button>
+            clearInterval(timerInterval);
+            document.getElementById('progressBar').style.width = '100%';
+            document.getElementById('quizArea').classList.add('hidden');
+            const total = currentQuizList.length;
+            const pct = Math.round((score / total) * 100);
+
+            let reviewHtml = '';
+            if (mistakes.length) {
+                reviewHtml = `<h3 style="margin-top:16px;font-size:16px;color:var(--danger);">ভুল করা প্রশ্নগুলো (${mistakes.length}টি):</h3>` +
+                    mistakes.map(m => `
+                        <div class="review-card">
+                            <div><b>প্রশ্ন:</b> ${m.question}</div>
+                            <div><b>আপনার উত্তর:</b> ${m.userAnswer}</div>
+                            <div style="color:var(--success);"><b>সঠিক উত্তর:</b> ${m.correctAnswer}</div>
+                        </div>
+                    `).join('');
+            }
+
+            const res = document.getElementById('resultArea');
+            res.classList.remove('hidden');
+            res.innerHTML = `
+                <h2 style="text-align:center;color:var(--primary);margin-top:0;">কুইজ সম্পন্ন হয়েছে!</h2>
+                <p style="text-align:center;font-size:19px;">স্কোর: <b>${score} / ${total}</b> (${pct}%)</p>
+                ${mistakes.length ? `<button class="action-btn" style="background:var(--warning);" onclick="retryMistakes()">শুধু ভুল প্রশ্নগুলো আবার দিন</button>` : ''}
+                <button class="action-btn secondary-btn" onclick="startQuiz()">আবার শুরু করুন</button>
+                <button class="action-btn" style="background:#0f766e;" onclick="shareScore(${score},${total},${pct})">ফলাফল ও লিংক শেয়ার</button>
+                ${reviewHtml}
             `;
+        }
+    }
+
+    function retryMistakes() {
+        const list = mistakes.map(m => ({
+            subject: document.getElementById('quizSubject').value || 'রিভিউ',
+            question: m.question,
+            answer: m.correctAnswer
+        }));
+        startQuiz(list);
+    }
+
+    function shareScore(score, total, pct) {
+        const text = `আমি সংক্ষিপ্ত প্রশ্ন কুইজে ${score}/${total} (${pct}%) পেয়েছি! আপনিও চেষ্টা করুন: ${getShareUrl()}`;
+        if (navigator.share) {
+            navigator.share({ title: 'আমার কুইজ স্কোর', text, url: getShareUrl() }).catch(() => {});
+        } else {
+            navigator.clipboard?.writeText(text);
+            showToast('স্কোর ও লিংক কপি হয়েছে!');
         }
     }
 
     function renderList() {
         const filter = document.getElementById('filterSubject').value;
         const container = document.getElementById('questionList');
-        container.innerHTML = '';
-
         const filtered = (filter === 'all') ? questions : questions.filter(q => q.subject === filter);
-        if (filtered.length === 0) {
-            container.innerHTML = '<p style="text-align:center; color:#64748b;">কোনো প্রশ্ন পাওয়া যায়নি।</p>';
-            return;
-        }
-
+        container.innerHTML = filtered.length ? '' : '<p style="text-align:center;color:#64748b;">কোনো প্রশ্ন পাওয়া যায়নি।</p>';
         filtered.forEach(q => {
-            const globalIndex = questions.indexOf(q);
+            const idx = questions.indexOf(q);
             container.innerHTML += `
                 <div class="q-item">
                     <div>
-                        <small style="color:var(--primary); font-weight:bold;">[${q.subject}]</small><br>
+                        <small style="color:var(--primary);font-weight:bold;">[${q.subject}]</small><br>
                         <strong>প্রশ্ন:</strong> ${q.question}<br>
                         <strong>উত্তর:</strong> ${q.answer}
                     </div>
-                    <button class="del-btn" onclick="deleteQuestion(${globalIndex})">মুছুন</button>
+                    <button class="del-btn" onclick="deleteQuestion(${idx})">মুছুন</button>
                 </div>
             `;
         });
     }
 
     function deleteQuestion(index) {
-        if (confirm('আপনি কি এই প্রশ্নটি মুছে ফেলতে চান?')) {
+        if (confirm('এই প্রশ্নটি মুছে ফেলতে চান?')) {
             questions.splice(index, 1);
             updateStorage();
             renderList();
@@ -525,38 +748,51 @@
     }
 
     function exportData() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
-        const dlAnchor = document.createElement('a');
-        dlAnchor.setAttribute("href", dataStr);
-        dlAnchor.setAttribute("download", "quiz_backup.json");
-        document.body.appendChild(dlAnchor);
-        dlAnchor.click();
-        dlAnchor.remove();
+        const blob = new Blob([JSON.stringify(questions, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'quiz_backup.json';
+        a.click();
     }
 
-    function importData(event) {
-        const file = event.target.files[0];
+    function importData(e) {
+        const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = function(e) {
+        reader.onload = ev => {
             try {
-                const imported = JSON.parse(e.target.result);
+                const imported = JSON.parse(ev.target.result);
                 if (Array.isArray(imported)) {
                     questions = questions.concat(imported);
                     updateStorage();
-                    alert(`${imported.length} টি প্রশ্ন সফলভাবে আপলোড হয়েছে!`);
-                } else {
-                    alert('সঠিক JSON ফাইল নয়।');
-                }
-            } catch (err) {
-                alert('ফাইলটি পড়তে সমস্যা হয়েছে।');
-            }
+                    showToast(`${imported.length}টি প্রশ্ন যুক্ত হয়েছে`);
+                } else alert('সঠিক JSON ফাইল নয়।');
+            } catch { alert('ফাইলটি পড়তে সমস্যা হয়েছে।'); }
         };
         reader.readAsText(file);
     }
 
+    function resetDefaults() {
+        if (confirm('ডিফল্ট প্রশ্নগুলো দিয়ে রিসেট করতে চান?')) {
+            questions = [...defaultQuestions];
+            updateStorage();
+            showToast('ডিফল্ট প্রশ্ন রিসেট হয়েছে');
+        }
+    }
+
+    document.addEventListener('keydown', e => {
+        if (!document.getElementById('quiz').classList.contains('active')) return;
+        if (document.getElementById('quizArea').classList.contains('hidden')) return;
+        if (activeMode === 'type' && e.key === 'Enter' && !answeredCurrent) {
+            checkTypedAnswer();
+        } else if (activeMode === 'mcq' && ['1','2','3','4'].includes(e.key) && !answeredCurrent) {
+            const btns = document.querySelectorAll('.mcq-btn');
+            const target = btns[parseInt(e.key, 10) - 1];
+            if (target && !target.disabled) target.click();
+        }
+    });
+
     populateSubjects();
 </script>
-
 </body>
 </html>
