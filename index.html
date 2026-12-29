@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আমার কুইজ ও প্রশ্নভাণ্ডার</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+        h1 { text-align: center; font-size: 22px; color: var(--primary); margin-top: 0; }
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px 5px;
+            border: none;
+            background: #e2e8f0;
+            color: var(--text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .tab-btn.active { background: var(--primary); color: white; }
+        .section { display: none; }
+        .section.active { display: block; }
+        label { display: block; font-weight: 600; margin-top: 12px; margin-bottom: 5px; font-size: 14px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .checkbox-row input { width: auto; transform: scale(1.2); }
+        button.action-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button.action-btn:hover { background: var(--primary-dark); }
+        .secondary-btn { background: #475569; margin-top: 10px; }
+        .quiz-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 18px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+        .question-text { font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #0f172a; }
+        .progress { font-size: 13px; color: #64748b; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .mcq-options { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .mcq-btn {
+            padding: 12px;
+            text-align: left;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+            color: var(--text);
+            font-weight: 500;
+        }
+        .mcq-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+        .mcq-btn.correct-opt { background: #dcfce7; border-color: var(--success); color: var(--success); font-weight: bold; }
+        .mcq-btn.wrong-opt { background: #fee2e2; border-color: var(--danger); color: var(--danger); font-weight: bold; }
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: bold;
+            display: none;
+        }
+        .feedback.correct { background: #dcfce7; color: var(--success); border: 1px solid #86efac; display: block; }
+        .feedback.wrong { background: #fee2e2; color: var(--danger); border: 1px solid #fca5a5; display: block; }
+        .q-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .del-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .backup-row { display: flex; gap: 10px; margin-top: 15px; }
+        .backup-row button { flex: 1; padding: 10px; font-size: 13px; background: #0f766e; color: white; border: none; border-radius: 8px; cursor: pointer; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>সংক্ষিপ্ত প্রশ্ন অনুশীলন</h1>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('quiz', this)">কুইজ দিন</button>
+        <button class="tab-btn" onclick="switchTab('add', this)">প্রশ্ন আপলোড</button>
+        <button class="tab-btn" onclick="switchTab('list', this)">সংরক্ষিত তালিকা</button>
+    </div>
+
+    <!-- কুইজ সেকশন -->
+    <div id="quiz" class="section active">
+        <label>সাবজেক্ট সিলেক্ট করুন:</label>
+        <select id="quizSubject">
+            <option value="">-- সাবজেক্ট বেছে নিন --</option>
+        </select>
+
+        <label>কুইজের ধরন:</label>
+        <select id="quizMode">
+            <option value="mcq">অপশন (MCQ) থেকে বেছে নিন</option>
+            <option value="type">উত্তর লিখে দিন (টাইপিং)</option>
+        </select>
+
+        <div class="checkbox-row">
+            <input type="checkbox" id="shuffleCheck" checked>
+            <label for="shuffleCheck" style="margin:0;">প্রশ্নগুলো র‍্যান্ডম (এলোমেলো) ভাবে আসুক</label>
+        </div>
+
+        <button class="action-btn" onclick="startQuiz()">কুইজ শুরু করুন</button>
+
+        <div id="quizArea" class="quiz-box hidden">
+            <div class="progress">
+                <span id="qCounter">প্রশ্ন: 1 / 5</span>
+                <span id="scoreDisplay">স্কোর: 0</span>
+            </div>
+            <div class="question-text" id="currentQuestion"></div>
+
+            <!-- টাইপিং মোড -->
+            <div id="typeModeArea" class="hidden">
+                <input type="text" id="userAnswer" placeholder="আপনার উত্তর এখানে লিখুন..." autocomplete="off">
+                <button class="action-btn" id="checkBtn" onclick="checkTypedAnswer()">উত্তর চেক করুন</button>
+            </div>
+
+            <!-- MCQ মোড -->
+            <div id="mcqModeArea" class="mcq-options hidden"></div>
+
+            <div id="feedback" class="feedback"></div>
+            <button class="action-btn secondary-btn hidden" id="nextBtn" onclick="nextQuestion()">পরবর্তী প্রশ্ন →</button>
+        </div>
+    </div>
+
+    <!-- প্রশ্ন যোগ করার সেকশন -->
+    <div id="add" class="section">
+        <label>সাবজেক্টের নাম:</label>
+        <input type="text" id="inputSubject" list="subjectSuggestions" placeholder="সাবজেক্ট লিখুন বা বেছে নিন">
+        <datalist id="subjectSuggestions">
+            <option value="রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)">
+            <option value="ইংরেজি">
+            <option value="ইসলামের ইতিহাস">
+            <option value="ইসলামিক স্টাডিজ">
+        </datalist>
+
+        <label>প্রশ্ন:</label>
+        <textarea id="inputQuestion" rows="2" placeholder="সংক্ষিপ্ত প্রশ্নটি লিখুন..."></textarea>
+
+        <label>সঠিক উত্তর:</label>
+        <input type="text" id="inputAnswer" placeholder="সঠিক উত্তর লিখুন...">
+
+        <button class="action-btn" onclick="saveQuestion()">প্রশ্ন সংরক্ষণ করুন</button>
+        <p id="saveMsg" style="color: var(--success); font-weight: bold; text-align: center; display: none;">প্রশ্ন সফলভাবে সংরক্ষিত হয়েছে!</p>
+
+        <hr style="margin: 20px 0; border: 0; border-top: 1px solid #e2e8f0;">
+        <label>ফাইল থেকে ব্যাকআপ / আপলোড (JSON):</label>
+        <div class="backup-row">
+            <button onclick="exportData()">ডাউনলোড ব্যাকআপ</button>
+            <button onclick="document.getElementById('importFile').click()" style="background:#334155;">ফাইল আপলোড করুন</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+        </div>
+    </div>
+
+    <!-- সংরক্ষিত প্রশ্নের তালিকা -->
+    <div id="list" class="section">
+        <label>তালিকা দেখতে সাবজেক্ট ফিল্টার করুন:</label>
+        <select id="filterSubject" onchange="renderList()">
+            <option value="all">সব সাবজেক্ট</option>
+        </select>
+        <div id="questionList" style="margin-top: 15px;"></div>
+    </div>
+</div>
+
+<script>
+    const defaultQuestions = [
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "WID-এর পূর্ণরূপ কী?", answer: "Women In Development" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "CEDAW-এর পূর্ণরূপ কী?", answer: "Convention on the Elimination of all forms of Discrimination Against Women" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "NBFO-এর পূর্ণরূপ কী?", answer: "National Black Feminist Organization" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "GDI-এর পূর্ণরূপ কী?", answer: "Gender Development Index" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "WAD-এর পূর্ণরূপ কী?", answer: "Women And Development" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "SDG-এর পূর্ণরূপ কী?", answer: "Sustainable Development Goals" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "NIMC-এর পূর্ণরূপ কী?", answer: "National Institute of Mass Communication" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "UNIFEM-এর পূর্ণরূপ কী?", answer: "United Nations Development Fund for Women" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "INSTRAW-এর পূর্ণরূপ কী?", answer: "United Nations International Research and Training Institute for the Advancement of Women" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "CSW-এর পূর্ণরূপ কী?", answer: "Commission on the Status of Women" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "PFA-এর পূর্ণরূপ কী?", answer: "Platform For Action" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বিধবা বিবাহ কে প্রচলন করেন?", answer: "ঈশ্বরচন্দ্র বিদ্যাসাগর" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "আন্তর্জাতিক নারী দিবস কোন তারিখে পালিত হয়?", answer: "৮ মার্চ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাংলাদেশে কত সালে যৌতুক নিরোধ আইন পাস হয়েছিল?", answer: "১৯৮০ সালে" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বিশ্বের প্রথম নারী প্রেসিডেন্ট বা রাষ্ট্রপতি কে?", answer: "ইসাবেলা পেরণ (আর্জেন্টিনা)" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "Eco-feminism কী?", answer: "পরিবেশ নারীবাদ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাংলাদেশে এসিড নিক্ষেপের সর্বোচ্চ শাস্তি কী?", answer: "মৃত্যুদণ্ড" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "তারামন বিবি কে ছিলেন?", answer: "মহান স্বাধীনতা যুদ্ধে খেতাবপ্রাপ্ত মুক্তিযোদ্ধা" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারীর ক্ষমতায়ন কী?", answer: "বস্তুগত, মানবিক ও বুদ্ধিবৃত্তিক সম্পদের উপর নারীর নিয়ন্ত্রণের ক্ষমতা" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারীবাদ কী?", answer: "লিঙ্গভিত্তিক বৈষম্য বিলোপ ও সমান অধিকার অর্জনের মতবাদ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাংলাদেশে নারীমুক্তির অগ্রদূত কে?", answer: "বেগম রোকেয়া সাখাওয়াত হোসেন" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারীর দ্বৈত ভূমিকা কী?", answer: "পারিবারিক ও অর্থনৈতিক কর্মক্ষেত্রে নারীর দায়িত্ব ও কর্তব্যবোধ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "'A Vindication of the Rights of Women' গ্রন্থের লেখক কে?", answer: "মেরি ওলস্টোনক্রাফট (Mary Wollstonecraft)" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "জাতীয় সংসদে সংরক্ষিত নারী আসন কতটি?", answer: "৫০টি" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "যৌতুক কী?", answer: "বিয়ের সময় পাত্রপক্ষ কনেপক্ষের কাছে দাবি জানিয়ে যে স্থাবর ও অস্থাবর সম্পত্তি আদায় করে" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "কোন দশককে আন্তর্জাতিক নারী দশক বলা হয়?", answer: "১৯৭৬-১৯৮৫ সাল" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "উদার নারীবাদের প্রবক্তা কে?", answer: "মেরি ওলস্টোনক্রাফট" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "গণমাধ্যম কী?", answer: "জনগণের মাধ্যম" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "UNIFEM কত সালে গঠিত হয়?", answer: "১৯৭৬ সালে" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাংলাদেশে মহিলাদের জন্য পৃথক মন্ত্রণালয় কোনটি?", answer: "মহিলা ও শিশু বিষয়ক মন্ত্রণালয়" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "'Feminism' শব্দটি কে প্রথম ব্যবহার করেন?", answer: "হুবার্টিন অকলাট (১৮৭৬ সালে)" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "'বেইজিং প্লাস টেন' সম্মেলন কখন অনুষ্ঠিত হয়েছিল?", answer: "২০০৫ সালের ২৮ ফেব্রুয়ারি থেকে ১১ মার্চ পর্যন্ত" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "প্রথম বিশ্ব নারী সম্মেলন কোথায় অনুষ্ঠিত হয়?", answer: "মেক্সিকোতে (১৯৭৫)" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বিশ্বের প্রথম নারী প্রধানমন্ত্রী কে ছিলেন?", answer: "শ্রীমাভো বন্দরনায়েকে (শ্রীলংকা)" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "'ইভটিজিং' কী?", answer: "রাস্তা-ঘাটে অশ্লীল ইঙ্গিত বা অশোভন মন্তব্য দ্বারা উত্ত্যক্ত করার নারী নির্যাতন" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "২০১৯ সালের আন্তর্জাতিক নারী দিবসের প্রতিপাদ্য কী?", answer: "সবাই মিলে ভাবো, নতুন কিছু করো, নারী-পুরুষ সমতার নতুন বিশ্ব গড়ো" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারী ও রাজনীতি কী?", answer: "নারী-পুরুষের ভোটাধিকার, রাজনৈতিক ক্ষমতা ও অর্থনৈতিক ভূমিকা বিশ্লেষণকারী শাস্ত্র" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাংলাদেশে নারী নির্যাতনের তিনটি কারণ কী কী?", answer: "ধর্মীয় কুসংস্কার, দারিদ্র্য ও যৌতুক প্রথা" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "সিডো কী?", answer: "নারীর প্রতি সকল প্রকার বৈষম্য দূর করার আন্তর্জাতিক সনদ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "কোন ঘোষণাকে 'Common Law of Mankind' বলা হয়?", answer: "১৯৪৮ সালের সর্বজনীন মানবাধিকার ঘোষণা" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "পিতৃতন্ত্রের তিনটি সংস্থার নাম কী?", answer: "পরিবার, সমাজ ও রাষ্ট্র" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারী ও রাজনীতি কোন বিজ্ঞানের শাখা?", answer: "সামাজিক বিজ্ঞান" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "কৃষ্ণাঙ্গ নারীবাদ কী?", answer: "কৃষ্ণাঙ্গ নারীদের জাতি, বর্ণ, লিঙ্গ ও শ্রেণিগত বৈষম্য থেকে মুক্তির প্রক্রিয়া" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "যৌন হয়রানি কী?", answer: "অযাচিত যৌন আচরণ যা কর্মক্ষেত্রে মর্যাদাহানি করে" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নির্যাতন কী?", answer: "অন্যায়ভাবে কাউকে শাস্তি প্রদান" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "নারী নির্যাতন কী?", answer: "নারীদের ওপর দৈহিক, মানসিক, সামাজিক ও অর্থনৈতিক নিপীড়ন" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "রাজনৈতিক অংশগ্রহণ কী?", answer: "প্রতিনিধি নির্বাচনে ও সিদ্ধান্ত গ্রহণে জনগণের প্রত্যক্ষ বা পরোক্ষ অংশগ্রহণ" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "পুরুষতন্ত্র কী?", answer: "যে মতাদর্শ পুরুষকে নারীর তুলনায় শ্রেষ্ঠ ও শক্তিশালী মনে করে" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "GAD নীতিমালার মূল লক্ষ্য কী?", answer: "নারীদের ক্ষমতায়ন" },
+        { subject: "রাষ্ট্র বিজ্ঞান (৬ষ্ঠ পত্র)", question: "বাল্য বিবাহ নিরোধ আইন কত সালে প্রণীত হয়?", answer: "১৯২৯ সালে" }
+    ];
+
+    let questions = JSON.parse(localStorage.getItem('myQuizQuestions')) || defaultQuestions;
+
+    let currentQuizList = [];
+    let currentIndex = 0;
+    let score = 0;
+    let activeMode = 'mcq';
+
+    function shuffleArray(arr) {
+        let copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function updateStorage() {
+        localStorage.setItem('myQuizQuestions', JSON.stringify(questions));
+        populateSubjects();
+    }
+
+    function populateSubjects() {
+        const subjects = [...new Set(questions.map(q => q.subject))];
+        const quizSel = document.getElementById('quizSubject');
+        const filterSel = document.getElementById('filterSubject');
+
+        quizSel.innerHTML = '<option value="">-- সাবজেক্ট বেছে নিন --</option>';
+        filterSel.innerHTML = '<option value="all">সব সাবজেক্ট</option>';
+
+        subjects.forEach(sub => {
+            quizSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+            filterSel.innerHTML += `<option value="${sub}">${sub}</option>`;
+        });
+    }
+
+    function switchTab(tabId, btn) {
+        document.querySelectorAll('.section').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        btn.classList.add('active');
+        if (tabId === 'list') renderList();
+    }
+
+    function saveQuestion() {
+        const subject = document.getElementById('inputSubject').value.trim();
+        const question = document.getElementById('inputQuestion').value.trim();
+        const answer = document.getElementById('inputAnswer').value.trim();
+
+        if (!subject || !question || !answer) {
+            alert('অনুগ্রহ করে সাবজেক্ট, প্রশ্ন এবং উত্তর—তিনটিই পূরণ করুন।');
+            return;
+        }
+
+        questions.push({ subject, question, answer });
+        updateStorage();
+
+        document.getElementById('inputQuestion').value = '';
+        document.getElementById('inputAnswer').value = '';
+        const msg = document.getElementById('saveMsg');
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.display = 'none', 2000);
+    }
+
+    function startQuiz() {
+        const selected = document.getElementById('quizSubject').value;
+        activeMode = document.getElementById('quizMode').value;
+        const shouldShuffle = document.getElementById('shuffleCheck').checked;
+
+        if (!selected) {
+            alert('অনুগ্রহ করে একটি সাবজেক্ট সিলেক্ট করুন।');
+            return;
+        }
+
+        let filtered = questions.filter(q => q.subject === selected);
+        if (filtered.length === 0) {
+            alert('এই সাবজেক্টে কোনো প্রশ্ন নেই।');
+            return;
+        }
+
+        currentQuizList = shouldShuffle ? shuffleArray(filtered) : filtered;
+        currentIndex = 0;
+        score = 0;
+
+        document.getElementById('quizArea').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const q = currentQuizList[currentIndex];
+        document.getElementById('qCounter').innerText = `প্রশ্ন: ${currentIndex + 1} / ${currentQuizList.length}`;
+        document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
+        document.getElementById('currentQuestion').innerText = q.question;
+
+        const feedback = document.getElementById('feedback');
+        feedback.className = 'feedback';
+        feedback.innerText = '';
+        document.getElementById('nextBtn').classList.add('hidden');
+
+        const typeArea = document.getElementById('typeModeArea');
+        const mcqArea = document.getElementById('mcqModeArea');
+
+        if (activeMode === 'mcq') {
+            typeArea.classList.add('hidden');
+            mcqArea.classList.remove('hidden');
+            renderMcqOptions(q.answer);
+        } else {
+            mcqArea.classList.add('hidden');
+            typeArea.classList.remove('hidden');
+            document.getElementById('userAnswer').value = '';
+            document.getElementById('userAnswer').disabled = false;
+            document.getElementById('checkBtn').classList.remove('hidden');
+        }
+    }
+
+    function renderMcqOptions(correctAnswer) {
+        const mcqArea = document.getElementById('mcqModeArea');
+        mcqArea.innerHTML = '';
+
+        const allAnswers = [...new Set(questions.map(q => q.answer.trim()))];
+        let wrongAnswers = allAnswers.filter(ans => ans.toLowerCase() !== correctAnswer.trim().toLowerCase());
+        wrongAnswers = shuffleArray(wrongAnswers).slice(0, 3);
+
+        let options = shuffleArray([correctAnswer.trim(), ...wrongAnswers]);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'mcq-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkMcqAnswer(btn, opt, correctAnswer.trim());
+            mcqArea.appendChild(btn);
+        });
+    }
+
+    function checkMcqAnswer(clickedBtn, selectedOpt, correctAns) {
+        const allBtns = document.querySelectorAll('.mcq-btn');
+        const feedback = document.getElementById('feedback');
+
+        allBtns.forEach(btn => {
+            btn.disabled = true;
+            if (btn.innerText.toLowerCase() === correctAns.toLowerCase()) {
+                btn.classList.add('correct-opt');
+            }
+        });
+
+        if (selectedOpt.toLowerCase() === correctAns.toLowerCase()) {
+            score++;
+            feedback.className = 'feedback correct';
+            feedback.innerText = '✅ সঠিক উত্তর!';
+        } else {
+            clickedBtn.classList.add('wrong-opt');
+            feedback.className = 'feedback wrong';
+            feedback.innerText = `❌ ভুল উত্তর! সঠিক উত্তর হলো: ${correctAns}`;
+        }
+
+        document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
+        showNextButton();
+    }
+
+    function checkTypedAnswer() {
+        const userAns = document.getElementById('userAnswer').value.trim().toLowerCase();
+        const correctAns = currentQuizList[currentIndex].answer.trim();
+        const feedback = document.getElementById('feedback');
+
+        if (!userAns) {
+            alert('অনুগ্রহ করে একটি উত্তর লিখুন।');
+            return;
+        }
+
+        if (userAns === correctAns.toLowerCase()) {
+            score++;
+            feedback.className = 'feedback correct';
+            feedback.innerText = '✅ সঠিক উত্তর!';
+        } else {
+            feedback.className = 'feedback wrong';
+            feedback.innerText = `❌ ভুল উত্তর! সঠিক উত্তর হলো: ${correctAns}`;
+        }
+
+        document.getElementById('scoreDisplay').innerText = `স্কোর: ${score}`;
+        document.getElementById('userAnswer').disabled = true;
+        document.getElementById('checkBtn').classList.add('hidden');
+        showNextButton();
+    }
+
+    function showNextButton() {
+        const nextBtn = document.getElementById('nextBtn');
+        nextBtn.classList.remove('hidden');
+        nextBtn.innerText = (currentIndex < currentQuizList.length - 1) ? 'পরবর্তী প্রশ্ন →' : 'ফলাফল দেখুন';
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex < currentQuizList.length) {
+            showQuestion();
+        } else {
+            document.getElementById('quizArea').innerHTML = `
+                <h2 style="text-align:center; color:var(--primary);">কুইজ সম্পন্ন হয়েছে!</h2>
+                <p style="text-align:center; font-size:18px;">আপনার মোট স্কোর: <b>${score} / ${currentQuizList.length}</b></p>
+                <button class="action-btn" onclick="location.reload()">আবার শুরু করুন</button>
+            `;
+        }
+    }
+
+    function renderList() {
+        const filter = document.getElementById('filterSubject').value;
+        const container = document.getElementById('questionList');
+        container.innerHTML = '';
+
+        const filtered = (filter === 'all') ? questions : questions.filter(q => q.subject === filter);
+        if (filtered.length === 0) {
+            container.innerHTML = '<p style="text-align:center; color:#64748b;">কোনো প্রশ্ন পাওয়া যায়নি।</p>';
+            return;
+        }
+
+        filtered.forEach(q => {
+            const globalIndex = questions.indexOf(q);
+            container.innerHTML += `
+                <div class="q-item">
+                    <div>
+                        <small style="color:var(--primary); font-weight:bold;">[${q.subject}]</small><br>
+                        <strong>প্রশ্ন:</strong> ${q.question}<br>
+                        <strong>উত্তর:</strong> ${q.answer}
+                    </div>
+                    <button class="del-btn" onclick="deleteQuestion(${globalIndex})">মুছুন</button>
+                </div>
+            `;
+        });
+    }
+
+    function deleteQuestion(index) {
+        if (confirm('আপনি কি এই প্রশ্নটি মুছে ফেলতে চান?')) {
+            questions.splice(index, 1);
+            updateStorage();
+            renderList();
+        }
+    }
+
+    function exportData() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+        const dlAnchor = document.createElement('a');
+        dlAnchor.setAttribute("href", dataStr);
+        dlAnchor.setAttribute("download", "quiz_backup.json");
+        document.body.appendChild(dlAnchor);
+        dlAnchor.click();
+        dlAnchor.remove();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    questions = questions.concat(imported);
+                    updateStorage();
+                    alert(`${imported.length} টি প্রশ্ন সফলভাবে আপলোড হয়েছে!`);
+                } else {
+                    alert('সঠিক JSON ফাইল নয়।');
+                }
+            } catch (err) {
+                alert('ফাইলটি পড়তে সমস্যা হয়েছে।');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    populateSubjects();
+</script>
+
+</body>
+</html>
